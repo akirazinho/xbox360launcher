@@ -429,9 +429,11 @@ let sec=2,idx=1,acc=0,ready=false,busy=false,swT=0;
 const mem={};
 
 /* ---------- configurações e perfil (salvos neste navegador) ---------- */
-const DEF={name:'Jogador1',theme:'classic',acc:-1,av:{pic:0},setup:false,snd:true,vol:70,spin:2,calm:false,h24:true,hints:true,fs:true,skip:false,bri:100,res:720};
+const DEF={name:'Jogador1',theme:'classic',acc:-1,av:{pic:0},setup:false,snd:true,vol:70,spin:2,calm:false,h24:true,hints:true,fs:true,skip:false,bri:100,res:720,sbUrl:'https://wnhkyseydiyfyxftppyu.supabase.co',sbAnon:'sb_publishable_cFKTaCU46_ZD49s-07RNaQ_Sk3_XEBC'};
 let CFG=JSON.parse(JSON.stringify(DEF));
 try{const o=JSON.parse(SV.get('x360_cfg')||'null');if(o){Object.assign(CFG,o);CFG.av=Object.assign({},DEF.av,o.av||{})}}catch(e){}
+// Credenciais públicas do projeto oficial: jogadores não precisam configurá-las.
+CFG.sbUrl=DEF.sbUrl;CFG.sbAnon=DEF.sbAnon;
 if(CFG.hd){CFG.res='nativa'}delete CFG.hd;
 const sv=()=>{try{SV.set('x360_cfg',JSON.stringify(CFG))}catch(e){}};
 
@@ -1160,10 +1162,8 @@ Object.assign(PANELS,{
   {k:'html',html:`<div class="sbar"><i style="width:${got/ACH.length*100}%;background:var(--g)"></i></div>`},
   ...ACH.map(a=>B((UNL[a[0]]?'🏆 ':'🔒 ')+a[1],()=>toast(UNL[a[0]]?'Desbloqueada em '+hora(UNL[a[0]]):a[2]),{sub:a[2],value:a[3]+' G'}))]}},
  online:()=>({title:'Xbox Live Online',side:()=>`<div class="bigav">${avatarSVG(CFG.av)}</div><b>${esc(CFG.name)}</b><span>${esc(cloudStatus)}</span>`,rows:[
-  H('Conectar projeto Supabase'),{k:'info',label:'Estado',value:cloudStatus},
-  {k:'text',label:'Project URL',max:180,get:()=>CFG.sbUrl||'',set:v=>{CFG.sbUrl=v.trim();sbClient=null}},
-  {k:'text',label:'Anon / Publishable key',max:520,get:()=>CFG.sbAnon||'',set:v=>{CFG.sbAnon=v.trim();sbClient=null}},
-  B('Salvar e testar conexão',sbAction(async()=>{sv();await sbConnect();toast(cloudStatus)})),
+  H('Xbox Live'),{k:'info',label:'Conexão',value:cloudStatus},
+  B('Conectar ao Xbox Live',sbAction(async()=>{await sbConnect();toast(cloudStatus)})),
   H('Conta gamer'),{k:'text',label:'E-mail',max:160,get:()=>cloudEmail,set:v=>{cloudEmail=v}},
   {k:'text',type:'password',label:'Senha (8+ caracteres)',max:120,get:()=>cloudPassword,set:v=>{cloudPassword=v}},
   B('Entrar',sbAction(sbSignIn)),B('Criar conta',sbAction(sbSignUp)),B('Sair',sbAction(sbSignOut)),
